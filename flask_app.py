@@ -106,6 +106,10 @@ def process_and_embed(file_path):
 
     try:
         vectordb = get_vectorstore()
+        if not chunks:
+            print(f"⚠️ No chunks created from {os.path.basename(file_path)}; skipping embedding.")
+            return
+
         vectordb.add_documents(chunks)
         print(f"✅ Embedded {len(chunks)} chunks from {os.path.basename(file_path)}")
 

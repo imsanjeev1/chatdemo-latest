@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💬 AI Chatbot - Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: white;
+            min-height: 100vh;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .header h1 {
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+
+        .nav {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .nav a {
+            display: inline-block;
+            padding: 10px 20px;
+            margin: 0 10px;
+            background-color: #3498db;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+
+        .nav a:hover {
+            background-color: #2980b9;
+        }
+
+        .nav a.active {
+            background-color: #27ae60;
+        }
+
+        .chat-container {
+            height: 500px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            background-color: #fafafa;
+            margin-bottom: 20px;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background-color: white;
+            margin: 10px;
+            border-radius: 5px;
+            border: 1px solid #eee;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            padding: 12px;
+            border-radius: 8px;
+            max-width: 80%;
+        }
+
+        .user-message {
+            background-color: #3498db;
+            color: white;
+            margin-left: auto;
+            text-align: right;
+        }
+
+        .bot-message {
+            background-color: #ecf0f1;
+            color: #2c3e50;
+            border-left: 4px solid #27ae60;
+        }
+
+        .bot-message ul {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+
+        .bot-message li {
+            margin-bottom: 5px;
+        }
+
+        .input-section {
+            padding: 15px;
+            border-top: 1px solid #ddd;
+            background-color: white;
+            border-radius: 0 0 8px 8px;
+        }
+
+        .input-container {
+            display: flex;
+            gap: 10px;
+        }
+
+        .query-input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            font-size: 16px;
+            outline: none;
+        }
+
+        .query-input:focus {
+            border-color: #3498db;
+            box-shadow: 0 0 5px rgba(52, 152, 219, 0.3);
+        }
+
+        .send-btn {
+            background-color: #27ae60;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+
+        .send-btn:hover {
+            background-color: #219a52;
+        }
+
+        .send-btn:disabled {
+            background-color: #95a5a6;
+            cursor: not-allowed;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .typing-indicator {
+            display: none;
+            background-color: #ecf0f1;
+            color: #7f8c8d;
+            padding: 12px;
+            border-radius: 8px;
+            max-width: 80%;
+            margin-bottom: 15px;
+            font-style: italic;
+        }
+
+        .typing-dots {
+            display: inline-block;
+        }
+
+        .typing-dots::after {
+            content: '...';
+            animation: dots 1.5s steps(4, end) infinite;
+        }
+
+        @keyframes dots {
+            0%, 20% { content: ''; }
+            40% { content: '.'; }
+            60% { content: '..'; }
+            80%, 100% { content: '...'; }
+        }
+
+        .error-message {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            max-width: 80%;
+        }
+
+        .status-bar {
+            background-color: #f8f9fa;
+            padding: 10px 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: #6c757d;
+        }
+
+        .welcome-message {
+            text-align: center;
+            color: #7f8c8d;
+            font-style: italic;
+            margin: 50px 0;
+        }
+
+        .example-questions {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .example-questions h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .example-questions .question {
+            background-color: white;
+            padding: 8px 12px;
+            margin: 5px 0;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            border: 1px solid #dee2e6;
+            font-size: 14px;
+        }
+
+        .example-questions .question:hover {
+            background-color: #e9ecef;
+        }
+
+        .upload-section {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #dee2e6;
+        }
+
+        .upload-section h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .file-upload {
+            margin-bottom: 15px;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .file-upload-label {
+            display: inline-block;
+            padding: 12px 20px;
+            background-color: #3498db;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            font-size: 14px;
+        }
+
+        .file-upload-label:hover {
+            background-color: #2980b9;
+        }
+
+        .file-list {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: white;
+            border-radius: 5px;
+            font-size: 14px;
+            color: #666;
+            border: 1px solid #dee2e6;
+            min-height: 40px;
+        }
+
+        .upload-btn, .ingest-btn {
+            background-color: #27ae60;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+
+        .upload-btn:hover, .ingest-btn:hover {
+            background-color: #219a52;
+        }
+
+        .upload-btn:disabled, .ingest-btn:disabled {
+            background-color: #95a5a6;
+            cursor: not-allowed;
+        }
+
+        .ingest-btn {
+            background-color: #e74c3c;
+        }
+
+        .ingest-btn:hover {
+            background-color: #c0392b;
+        }
+
+        .upload-messages {
+            margin-top: 10px;
+        }
+
+        .upload-message {
+            padding: 8px 12px;
+            margin: 5px 0;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .upload-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .upload-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .upload-loading {
+            display: none;
+            text-align: center;
+            margin: 10px 0;
+        }
+
+        .upload-spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3498db;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        .toggle-section {
+            background-color: #e9ecef;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-bottom: 10px;
+            transition: background-color 0.3s;
+        }
+
+        .toggle-section:hover {
+            background-color: #dee2e6;
+        }
+
+        .toggle-section h3 {
+            margin: 0;
+            font-size: 16px;
+            color: #495057;
+        }
+
+        .collapsible-content {
+            display: none;
+        }
+
+        .collapsible-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💬 AI Assistant</h1>
+            <p>Ask questions about your uploaded documents</p>
+        </div>
+
+        <div class="nav">
+            <a href="/">📤 Upload Documents</a>
+            <a href="/chatbot" class="active">💬 Chat with AI</a>
+        </div>
+
+        <div class="status-bar" id="status-bar">
+            <span id="status-text">Checking document database...</span>
+        </div>
+
+        <!-- Upload Section -->
+        <div class="upload-section">
+            <div class="toggle-section" onclick="toggleUploadSection()">
+                <h3>📤 Document Management (Click to expand)</h3>
+            </div>
+            <div class="collapsible-content" id="upload-content">
+                <div class="file-upload">
+                    <label for="file-input" class="file-upload-label">📁 Choose Files (PDF/DOCX)</label>
+                    <input type="file" id="file-input" class="file-input" multiple accept=".pdf,.docx">
+                    <div class="file-list" id="file-list">No files selected</div>
+                </div>
+                
+                <button class="upload-btn" id="upload-btn" disabled>📤 Upload Documents</button>
+                <button class="ingest-btn" id="ingest-btn" disabled>🔄 Create Embeddings</button>
+                
+                <div class="upload-loading" id="upload-loading">
+                    <div class="upload-spinner"></div>
+                    <p>Processing documents...</p>
+                </div>
+                
+                <div class="upload-messages" id="upload-messages"></div>
+            </div>
+        </div>
+
+        <div class="chat-container">
+            <div class="chat-messages" id="chat-messages">
+                <div class="welcome-message" id="welcome-message">
+                    💭 Welcome! Ask me anything about your uploaded documents.
+                </div>
+            </div>
+            
+            <div class="typing-indicator" id="typing-indicator">
+                Retrieving Information <span class="typing-dots"></span>
+            </div>
+            
+            <div class="input-section">
+                <div class="input-container">
+                    <input type="text" class="query-input" id="query-input" placeholder="Ask a question about your documents..." disabled />
+                    <button class="send-btn" id="send-btn" disabled>Send</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="example-questions" id="example-questions" style="display: none;">
+            <h3>💡 Example Questions:</h3>
+            <div class="question" onclick="askQuestion('What are the main points covered in the document?')">
+                What are the main points covered in the document?
+            </div>
+            <div class="question" onclick="askQuestion('Can you summarize the key findings?')">
+                Can you summarize the key findings?
+            </div>
+            <div class="question" onclick="askQuestion('What are the important dates mentioned?')">
+                What are the important dates mentioned?
+            </div>
+            <div class="question" onclick="askQuestion('Who are the key people or organizations mentioned?')">
+                Who are the key people or organizations mentioned?
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const chatMessages = document.getElementById('chat-messages');
+        const queryInput = document.getElementById('query-input');
+        const sendBtn = document.getElementById('send-btn');
+        const typingIndicator = document.getElementById('typing-indicator');
+        const statusBar = document.getElementById('status-bar');
+        const statusText = document.getElementById('status-text');
+        const welcomeMessage = document.getElementById('welcome-message');
+        const exampleQuestions = document.getElementById('example-questions');
+
+        let chatHistory = [];
+        let isReady = false;
+
+        // Upload functionality variables
+        const fileInput = document.getElementById('file-input');
+        const fileList = document.getElementById('file-list');
+        const uploadBtn = document.getElementById('upload-btn');
+        const ingestBtn = document.getElementById('ingest-btn');
+        const uploadMessages = document.getElementById('upload-messages');
+        const uploadLoading = document.getElementById('upload-loading');
+        
+        let selectedFiles = [];
+        let documentsUploaded = false;
+        let documentsIngested = false;
+
+        // Check if documents are available on page load
+        checkDocumentStatus();
+        // Also check if documents are already ingested
+        checkIfDocumentsExist();
+
+        // Upload functionality
+        fileInput.addEventListener('change', function(e) {
+            selectedFiles = Array.from(e.target.files);
+            displaySelectedFiles();
+            uploadBtn.disabled = selectedFiles.length === 0;
+        });
+
+        function displaySelectedFiles() {
+            if (selectedFiles.length > 0) {
+                const fileNames = selectedFiles.map(file => `${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)`).join(', ');
+                fileList.innerHTML = `Selected files: ${fileNames}`;
+            } else {
+                fileList.innerHTML = 'No files selected';
+            }
+        }
+
+        function toggleUploadSection() {
+            const content = document.getElementById('upload-content');
+            content.classList.toggle('active');
+        }
+
+        uploadBtn.addEventListener('click', function() {
+            if (selectedFiles.length === 0) return;
+
+            const formData = new FormData();
+            selectedFiles.forEach(file => {
+                formData.append('files', file);
+            });
+
+            uploadBtn.disabled = true;
+            uploadBtn.textContent = '📤 Uploading...';
+
+            fetch('/upload', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showUploadMessage(data.message, 'success');
+                    documentsUploaded = true;
+                    ingestBtn.disabled = false;
+                } else {
+                    showUploadMessage(data.error, 'error');
+                }
+            })
+            .catch(error => {
+                showUploadMessage('Upload failed: ' + error.message, 'error');
+            })
+            .finally(() => {
+                uploadBtn.disabled = false;
+                uploadBtn.textContent = '📤 Upload Documents';
+            });
+        });
+
+        ingestBtn.addEventListener('click', function() {
+            if (!documentsUploaded) return;
+
+            ingestBtn.disabled = true;
+            ingestBtn.textContent = '🔄 Processing...';
+            uploadLoading.style.display = 'block';
+
+            fetch('/ingest', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showUploadMessage(data.message, 'success');
+                    documentsIngested = true;
+                    // Enable chat functionality immediately after successful ingestion
+                    statusText.textContent = '✅ Ready to chat! Documents are loaded and available.';
+                    queryInput.disabled = false;
+                    sendBtn.disabled = false;
+                    isReady = true;
+                    exampleQuestions.style.display = 'block';
+                    showUploadMessage('✅ Ready to chat! You can now ask questions about your documents.', 'success');
+                } else {
+                    showUploadMessage(data.error, 'error');
+                }
+            })
+            .catch(error => {
+                showUploadMessage('Processing failed: ' + error.message, 'error');
+            })
+            .finally(() => {
+                ingestBtn.disabled = false;
+                ingestBtn.textContent = '🔄 Create Embeddings';
+                uploadLoading.style.display = 'none';
+            });
+        });
+
+        function showUploadMessage(message, type) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `upload-message upload-${type}`;
+            messageDiv.textContent = message;
+            uploadMessages.appendChild(messageDiv);
+            
+            setTimeout(() => {
+                messageDiv.remove();
+            }, 5000);
+        }
+
+        function checkDocumentStatus() {
+            // Simple check without making test queries that might interfere
+            fetch('/health')
+                .then(response => response.json())
+                .then(data => {
+                    // Just check if server is responding
+                    statusText.innerHTML = '📋 Ready to upload documents. Upload documents below to get started.';
+                    // Show upload section automatically
+                    document.getElementById('upload-content').classList.add('active');
+                    isReady = false; // Will be set to true after successful ingestion
+                })
+                .catch(error => {
+                    statusText.innerHTML = '❌ Connection error. Please check if the server is running.';
+                    isReady = false;
+                });
+        }
+
+        function checkIfDocumentsExist() {
+            // Check if documents are already available by making a simple query
+            fetch('/ask', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query: query })
+                    })
+            fetch('/query', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ query: query })
+                })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Documents are available, enable chat
+                    statusText.textContent = '✅ Ready to chat! Documents are loaded and available.';
+                    queryInput.disabled = false;
+                    sendBtn.disabled = false;
+                    isReady = true;
+                    exampleQuestions.style.display = 'block';
+                    documentsIngested = true;
+                    // Collapse upload section since documents are ready
+                    document.getElementById('upload-content').classList.remove('active');
+                } else if (data.error && data.error.includes('No documents have been ingested')) {
+                    // No documents available, keep upload section open
+                    // Status already set by checkDocumentStatus()
+                } else {
+                    // Other error, but don't interfere with upload workflow
+                    console.log('Document check error:', data.error);
+                }
+            })
+            .catch(error => {
+                // Error checking documents, but don't interfere with upload workflow
+                console.log('Document check failed:', error);
+            });
+        }
+
+        function askQuestion(question) {
+            if (!isReady) return;
+            
+            queryInput.value = question;
+            sendMessage();
+        }
+
+        function addMessage(content, isUser = false, isError = false) {
+            const messageDiv = document.createElement('div');
+            
+            if (isError) {
+                messageDiv.className = 'error-message';
+            } else {
+                messageDiv.className = isUser ? 'message user-message' : 'message bot-message';
+            }
+            
+            if (isUser) {
+                messageDiv.textContent = content;
+            } else {
+                // Format bot messages with bullet points
+                const formattedContent = content.replace(/•/g, '<br>•');
+                messageDiv.innerHTML = formattedContent;
+            }
+            
+            // Remove welcome message if it exists
+            if (welcomeMessage) {
+                welcomeMessage.remove();
+            }
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            typingIndicator.style.display = 'block';
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function hideTypingIndicator() {
+            typingIndicator.style.display = 'none';
+        }
+
+        function sendMessage() {
+            const query = queryInput.value.trim();
+            
+            if (!query || !isReady) return;
+            
+            // Add user message
+            addMessage(query, true);
+            chatHistory.push({ role: 'user', content: query });
+            
+            // Clear input and disable controls
+            queryInput.value = '';
+            queryInput.disabled = true;
+            sendBtn.disabled = true;
+            
+            // Show typing indicator
+            showTypingIndicator();
+            
+            // Send query to backend
+            fetch('/query', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ query: query })
+            })
+            .then(response => response.json())
+            .then(data => {
+                hideTypingIndicator();
+                
+                if (data.success) {
+                    addMessage(data.answer, false);
+                    chatHistory.push({ role: 'assistant', content: data.answer });
+                } else {
+                    addMessage(`Error: ${data.error}`, false, true);
+                }
+            })
+            .catch(error => {
+                hideTypingIndicator();
+                addMessage(`Connection error: ${error.message}`, false, true);
+            })
+            .finally(() => {
+                queryInput.disabled = false;
+                sendBtn.disabled = false;
+                queryInput.focus();
+            });
+        }
+
+        // Event listeners
+        sendBtn.addEventListener('click', sendMessage);
+
+        queryInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        // Auto-focus input when ready
+        queryInput.addEventListener('focus', function() {
+            if (exampleQuestions.style.display !== 'none') {
+                exampleQuestions.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
